@@ -1,10 +1,10 @@
-# beincoin-site
+# beincoin
 
 الموقع العام لمنصة beincoin.
 
 ## النشر
 
-ارفع محتويات هذا المجلد إلى مستودع GitHub Pages باسم `beincoin-site`.
+ارفع محتويات هذا المجلد إلى مستودع GitHub Pages باسم `beincoin`.
 روابط لوحة العضو تشير إلى المستودع الشقيق `beincoin-admin` على نفس حساب GitHub.
 
 ## المعاينة
