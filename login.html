@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -17,10 +17,11 @@
     <section class="intro"><a class="brand" href="index.html"><span class="coin">₿</span> beincoin</a><h1>أهلًا بعودتك.<br><span>كمّل مكاسبك.</span></h1><p>سجّل دخولك للوصول إلى حوائط العروض ورصيدك وطلبات السحب.</p><div class="perks"><div class="perk"><i>✓</i> عروضك في مكان واحد</div><div class="perk"><i>✓</i> تابع رصيدك ومكافآتك</div><div class="perk"><i>✓</i> اطلب السحب بسهولة</div></div></section>
     <section class="form-area"><h2>تسجيل الدخول</h2><p class="lead">استخدم اسم المستخدم أو البريد الإلكتروني مع كلمة المرور.</p><div class="error" id="error" role="alert"></div><form id="login-form"><div class="field"><label for="identifier">اسم المستخدم أو البريد الإلكتروني</label><input id="identifier" name="identifier" autocomplete="username" placeholder="ahmed123 أو you@example.com" required></div><div class="field"><label for="password">كلمة المرور</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور" required></div><button class="btn" type="submit">دخول إلى الحساب ←</button><div class="success" id="success">تم الدخول، جارٍ فتح حوائط العروض...</div></form><div class="links"><a class="link" href="signup.html">إنشاء حساب جديد</a><a class="link" href="index.html">العودة للموقع</a></div></section>
   </main>
+  <script src="auth.js"></script>
   <script>
-    const form=document.getElementById('login-form'),error=document.getElementById('error'),success=document.getElementById('success');
-    async function hash(value){if(!window.crypto?.subtle)throw new Error('crypto-unavailable');const bytes=new TextEncoder().encode(value),digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-    form.addEventListener('submit',async event=>{event.preventDefault();error.classList.remove('show');let auth=null;try{auth=JSON.parse(localStorage.getItem('beincoin-auth-v1')||'null')}catch(_){ }const data=new FormData(form),identifier=String(data.get('identifier')).trim().toLowerCase(),password=String(data.get('password')),match=auth&&((String(auth.email).toLowerCase()===identifier)||(String(auth.username).toLowerCase()===identifier));let passwordHash;try{passwordHash=await hash(password)}catch(_){error.textContent='تعذر التحقق من كلمة المرور. افتح الموقع عبر اتصال HTTPS وحاول مجددًا.';error.classList.add('show');return}if(!auth||!match||passwordHash!==auth.passwordHash){error.textContent='بيانات الدخول غير صحيحة أو لا يوجد حساب مسجل في هذا المتصفح.';error.classList.add('show');return}success.classList.add('show');form.querySelector('button').disabled=true;setTimeout(()=>{location.href='../beincoin-admin/dashboard.html#offerwalls'},350)});
+    const form=document.getElementById('login-form'),error=document.getElementById('error'),success=document.getElementById('success'),Auth=window.BeincoinAuth,button=form.querySelector('button');
+    function showError(message){error.textContent=message;error.classList.add('show');success.classList.remove('show');button.disabled=false}
+    form.addEventListener('submit',async event=>{event.preventDefault();error.classList.remove('show');if(!Auth){showError('تعذر تحميل وحدة تسجيل الدخول. حدّث الصفحة وحاول مجددًا.');return}const data=new FormData(form),identifier=String(data.get('identifier')).trim(),password=String(data.get('password'));if(!identifier||!password){showError('اكتب اسم المستخدم أو البريد وكلمة المرور.');return}button.disabled=true;try{const result=await Auth.login(identifier,password);if(!result.ok){showError(result.error);return}success.classList.add('show');setTimeout(()=>{location.href='../beincoin-admin/dashboard.html#offerwalls'},350)}catch(_){showError('تعذر التحقق من بيانات الدخول. حاول مجددًا.')}});
   </script>
 </body>
 </html>
