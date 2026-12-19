@@ -15,10 +15,10 @@
       <a href="#account" data-view="account"><span class="icon">⚙</span>إعدادات الحساب</a>
     </nav>
     <div class="side-sep"></div><div class="workspace-label">الحساب</div>
-    <div class="side-bottom"><div class="account-box"><a class="account-link logout-link" id="logout-link" href="index.html"><span class="icon">⇥</span>تسجيل الخروج</a><a class="account-link" href="login.html"><span class="icon">↪</span>تسجيل الدخول</a><a class="account-link" href="signup.html"><span class="icon">＋</span>إنشاء حساب</a></div></div>
+    <div class="side-bottom"><div class="account-box"><a class="account-link logout-link" id="logout-link" data-logout href="index.html"><span class="icon">⇥</span>تسجيل الخروج</a></div></div>
   </aside>
   <div class="main">
-    <header class="topbar member-topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-menu" id="mobile-menu" aria-label="فتح القائمة">☰</button><div class="crumb" id="crumb">حوائط العروض</div></div><div class="top-actions"><button class="top-icon" id="notify-btn" aria-label="الإشعارات">♧</button><a class="user-chip" href="#account" aria-label="إعدادات الحساب"><div class="avatar" id="member-avatar" data-no-i18n>ب</div><div data-no-i18n><strong id="member-name">مستخدم beincoin</strong><small id="member-email">demo@beincoin.example</small></div></a><a class="top-login" href="login.html">تسجيل الدخول</a></div></header>
+    <header class="topbar member-topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobile-menu" id="mobile-menu" aria-label="فتح القائمة">☰</button><div class="crumb" id="crumb">حوائط العروض</div></div><div class="top-actions"><button class="top-icon" id="notify-btn" aria-label="الإشعارات">♧</button><div class="user-menu" id="user-menu"><button class="user-chip account-trigger" id="account-trigger" type="button" aria-label="قائمة الحساب" aria-expanded="false" aria-controls="account-dropdown"><span class="avatar" id="member-avatar" data-no-i18n>₿</span></button><div class="account-dropdown" id="account-dropdown" hidden><div class="account-balance"><span>الرصيد</span><strong id="account-balance" data-no-i18n>$0.00</strong></div><a href="#account">إعدادات الحساب</a><button type="button" id="menu-logout" data-logout>تسجيل الخروج</button></div></div></div></header>
     <div class="notice member-preview-banner">بيانات تجريبية محفوظة في هذا المتصفح فقط.</div>
     <main class="content" id="content"></main>
   </div>
@@ -31,7 +31,7 @@
   const B=window.Beincoin, content=document.getElementById('content'), crumb=document.getElementById('crumb');
   function member(){try{const saved=JSON.parse(localStorage.getItem('beincoin-auth-v1')||'null');if(saved?.username&&saved?.email)return {name:saved.username,email:saved.email};}catch(_){ }return {name:'مستخدم beincoin',email:'demo@beincoin.example'};}
   const state=()=>window.MemberDemo.getState();
-  function updateMember(){const m=member();document.getElementById('member-name').textContent=m.name;document.getElementById('member-email').textContent=m.email;document.getElementById('member-avatar').textContent=(m.name.trim()[0]||'ب').toUpperCase();}
+   function updateMember(){const m=member(),s=state();document.getElementById('member-avatar').textContent='₿';document.getElementById('account-balance').textContent=B.money(s.balance);}
   const defaultWithdrawalMethods=[{id:'paypal',name:'PayPal',destinationLabel:'البريد الإلكتروني',active:true},{id:'gift-card',name:'بطاقة هدايا',destinationLabel:'البريد الإلكتروني',active:true},{id:'wallet',name:'محفظة رقمية',destinationLabel:'عنوان المحفظة',active:true}];
   function withdrawalMethods(s){return (Array.isArray(s.settings.withdrawalMethods)?s.settings.withdrawalMethods:defaultWithdrawalMethods).filter(m=>m.active);}
   function withdrawalMinimum(s,method){return Number(method?.minWithdrawal)>0?Number(method.minWithdrawal):Number(s.settings.minWithdrawal);}
@@ -62,11 +62,14 @@
   }
   const account=window.MemberAccount.create({state,render,toast,saveProfile:window.MemberDemo.saveProfile,markRead:window.MemberDemo.markRead});
    document.addEventListener('change',e=>{if(e.target.id==='method'){const s=state(),m=withdrawalMethods(s).find(x=>x.name===e.target.value),label=document.getElementById('destination-label'),amount=document.getElementById('amount'),minimum=withdrawalMinimum(s,m);if(label)label.textContent=m?.destinationLabel||'البريد أو العنوان';if(amount){amount.min=String(minimum);amount.placeholder='الحد الأدنى '+B.money(minimum)}}});
-  document.getElementById('logout-link').addEventListener('click',()=>window.BeincoinAuth.logout());
-  const sidebar=document.getElementById('sidebar'),mobileMenu=document.getElementById('mobile-menu');
-  mobileMenu.addEventListener('click',()=>sidebar.classList.toggle('open'));
-  document.addEventListener('click',event=>{if(!sidebar.classList.contains('open')||sidebar.contains(event.target)||mobileMenu.contains(event.target))return;sidebar.classList.remove('open')});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')sidebar.classList.remove('open')});
-  window.addEventListener('hashchange',render);window.addEventListener('beincoin:updated',render);window.addEventListener('beincoin:languagechange',render);window.addEventListener('storage',render);render();
+   document.querySelectorAll('[data-logout]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();window.BeincoinAuth.logout()}));
+   const sidebar=document.getElementById('sidebar'),mobileMenu=document.getElementById('mobile-menu');
+   const userMenu=document.getElementById('user-menu'),accountTrigger=document.getElementById('account-trigger'),accountDropdown=document.getElementById('account-dropdown');
+   const closeAccountMenu=()=>{accountDropdown.hidden=true;accountTrigger.setAttribute('aria-expanded','false')};
+   accountTrigger.addEventListener('click',event=>{event.stopPropagation();const open=accountDropdown.hidden;accountDropdown.hidden=!open;accountTrigger.setAttribute('aria-expanded',String(open))});
+   mobileMenu.addEventListener('click',()=>sidebar.classList.toggle('open'));
+   document.addEventListener('click',event=>{if(sidebar.classList.contains('open')&&!sidebar.contains(event.target)&&!mobileMenu.contains(event.target))sidebar.classList.remove('open');if(userMenu&&!userMenu.contains(event.target))closeAccountMenu()});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape'){sidebar.classList.remove('open');closeAccountMenu()}});
+   window.addEventListener('hashchange',()=>{closeAccountMenu();render()});window.addEventListener('beincoin:updated',render);window.addEventListener('beincoin:languagechange',render);window.addEventListener('storage',render);render();
 </script>
 </body></html>

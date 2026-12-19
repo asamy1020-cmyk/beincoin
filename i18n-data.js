@@ -283,6 +283,7 @@ window.BEINCOIN_I18N_EN = {
   "حوائط العروض": "Offer walls",
   "إضافة الحائط": "Add wall",
   "تسجيل الخروج": "Sign out",
+  "إعدادات الحساب": "Account settings",
   "آخر السحوبات": "Recent withdrawals",
   "مزودو العروض": "Offer providers",
   "طلب سحب جديد": "New withdrawal request",

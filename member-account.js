@@ -86,7 +86,7 @@
       badge.hidden = !count; badge.textContent = count > 99 ? '99+' : String(count);
       bell.setAttribute('aria-label', `${t('الإشعارات')}${count ? ` (${count})` : ''}`);
       if (chip) chip.setAttribute('aria-label', t('إعدادات الحساب'));
-      for (const [id, value] of [['member-name', s.user?.username], ['member-email', s.user?.email], ['member-avatar', s.user?.username?.trim()[0]?.toUpperCase()]]) { if (value && document.getElementById(id)) document.getElementById(id).textContent = value; }
+      for (const [id, value] of [['member-name', s.user?.username], ['member-email', s.user?.email]]) { if (value && document.getElementById(id)) document.getElementById(id).textContent = value; }
       for (const [selector, value] of [['[data-account-balance]', money(s.user?.balance)], ['[data-account-lifetime]', money(s.user?.lifetime)], ['[data-account-credit-count]', String((s.offerCompletions || []).length)]]) {
         const element = document.querySelector(selector); if (element) element.textContent = value;
       }
