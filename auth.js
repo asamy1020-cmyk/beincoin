@@ -122,7 +122,7 @@
   function currentSession() {
     const saved = readJson(SESSION_KEY, null);
     if (!saved || !String(saved.username || '').trim() || !String(saved.email || '').trim()) return null;
-    return { username: String(saved.username).trim(), email: String(saved.email).trim().toLowerCase(), createdAt: saved.createdAt || '' };
+    return { username: String(saved.username).trim(), email: String(saved.email).trim().toLowerCase(), createdAt: saved.createdAt || '', country: saved.country || '-' };
   }
 
   async function register(input) {
@@ -150,9 +150,32 @@
     if (!account) return { ok: false, error: 'بيانات الدخول غير صحيحة أو لا يوجد حساب مسجل بهذا المتصفح.' };
     const passwordHash = await hash(password);
     if (passwordHash !== account.passwordHash) return { ok: false, error: 'بيانات الدخول غير صحيحة أو لا يوجد حساب مسجل بهذا المتصفح.' };
-    const session = { username: account.username, email: account.email, createdAt: account.createdAt || '' };
+    const session = { username: account.username, email: account.email, createdAt: account.createdAt || '', country: account.country || '-' };
     if (!writeJson(SESSION_KEY, session)) return { ok: false, error: 'تعذر بدء الجلسة في هذا المتصفح. تأكد من السماح بالتخزين المحلي ثم حاول مجددًا.' };
     return { ok: true, account: session };
+  }
+
+  async function updateProfile(input) {
+    const session = currentSession();
+    if (!session) throw new Error('سجّل الدخول لتعديل بيانات حسابك.');
+    const accounts = readAccounts(), account = accounts[session.email];
+    if (!account) throw new Error('سجّل الدخول لتعديل بيانات حسابك.');
+    const username = String(input.username || '').trim(), email = String(input.email || '').trim().toLowerCase();
+    const country = String(input.country || '').trim() || '-', newPassword = String(input.newPassword || '');
+    if (!/^[\u0600-\u06FFA-Za-z0-9_.-]{3,24}$/.test(username)) throw new Error('اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا أو رقمًا.');
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('اكتب بريدًا إلكترونيًا صحيحًا.');
+    if (country.length > 80) throw new Error('اسم الدولة أطول من المسموح.');
+    if (newPassword && (newPassword.length < 8 || newPassword.length > 128)) throw new Error('كلمة المرور الجديدة يجب أن تكون من 8 إلى 128 حرفًا.');
+    if ((email !== session.email || newPassword) && await hash(String(input.currentPassword || '')) !== account.passwordHash) throw new Error('أدخل كلمة المرور الحالية الصحيحة لتغيير البريد أو كلمة المرور.');
+    if (email !== session.email && accounts[email]) throw new Error('هذا البريد الإلكتروني مسجل بالفعل.');
+    if (Object.entries(accounts).some(([key, other]) => key !== session.email && other.username.toLowerCase() === username.toLowerCase())) throw new Error('اسم المستخدم محجوز بالفعل، اختر اسمًا آخر.');
+    const updated = { ...account, username, email, country, passwordHash: newPassword ? await hash(newPassword) : account.passwordHash };
+    delete accounts[session.email]; accounts[email] = updated;
+    const nextSession = { username, email, country, createdAt: account.createdAt || session.createdAt };
+    const previousAccounts = readJson(ACCOUNTS_KEY, {});
+    if (!writeJson(ACCOUNTS_KEY, accounts)) throw new Error('تعذر حفظ بيانات الحساب.');
+    if (!writeJson(SESSION_KEY, nextSession)) { writeJson(ACCOUNTS_KEY, previousAccounts); throw new Error('تعذر حفظ بيانات الحساب.'); }
+    return nextSession;
   }
 
   function logout() {
@@ -171,6 +194,7 @@
     login: login,
     logout: logout,
     currentSession: currentSession,
+    updateProfile: updateProfile,
     listAccounts: listAccounts
   };
 })();

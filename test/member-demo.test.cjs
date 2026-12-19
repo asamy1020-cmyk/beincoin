@@ -1,0 +1,35 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { webcrypto } = require('node:crypto');
+
+test('preview profiles and financial history are isolated per account', async () => {
+  const saved = new Map();
+  const context = { window: { crypto: webcrypto, dispatchEvent() {} }, crypto: webcrypto, TextEncoder, CustomEvent: class {}, localStorage: { getItem: key => saved.get(key) || null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key) } };
+  for (const file of ['app-data.js', 'auth.js', 'member-demo.js']) vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context);
+  const { BeincoinAuth: auth, MemberDemo: demo } = context.window;
+  const password = 'Preview-pass-572!';
+  assert.ok((await auth.register({ username: 'PreviewOne', email: 'one@test.example', password })).ok);
+  assert.equal(demo.getState().balance, 0); assert.equal(demo.getState().offerCompletions.length, 0);
+  const one = demo.getState(); one.balance = 10; one.lifetime = 10;
+  one.offerCompletions.push({ id: 'confirmed-test', title: 'Test reward', provider: 'Test', amount: 10 }); demo.saveState(one);
+  demo.requestWithdrawal({ method: 'PayPal', destination: 'one@test.example', amount: 5 });
+  assert.equal(demo.getState().balance, 5); assert.equal(demo.getState().unreadCount, 1);
+  assert.ok((await auth.register({ username: 'PreviewTwo', email: 'two@test.example', password })).ok);
+  assert.equal(demo.getState().balance, 0); assert.equal(demo.getState().withdrawals.length, 0); assert.equal(demo.getState().notifications.length, 0);
+  assert.ok((await auth.login('one@test.example', password)).ok);
+  await assert.rejects(demo.saveProfile({ username: 'ChangedOne', email: 'updated@test.example', country: 'مصر' }));
+  await demo.saveProfile({ username: 'ChangedOne', email: 'updated@test.example', country: 'مصر', currentPassword: password });
+  assert.equal(auth.currentSession().email, 'updated@test.example'); assert.equal(demo.getState().balance, 5);
+  assert.equal(demo.getState().offerCompletions.length, 1); assert.equal(demo.getState().withdrawals.length, 1);
+  assert.equal(demo.getState().user.country, 'مصر');
+  await demo.markRead('all'); assert.equal(demo.getState().unreadCount, 0);
+  assert.ok(!(await auth.login('one@test.example', password)).ok);
+  assert.ok((await auth.login('updated@test.example', password)).ok);
+  assert.equal(auth.currentSession().username, 'ChangedOne'); assert.equal(auth.currentSession().country, 'مصر');
+  auth.logout();
+  assert.ok((await auth.register({ username: 'ReusedEmail', email: 'one@test.example', password })).ok);
+  assert.equal(demo.getState().balance, 0); assert.equal(demo.getState().withdrawals.length, 0);
+});
