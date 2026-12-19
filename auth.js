@@ -23,6 +23,13 @@
     }
   }
 
+  function referralCodeFor(email) {
+    const bytes = new TextEncoder().encode(String(email || '').trim().toLowerCase());
+    let hex = '';
+    for (const byte of bytes) hex += byte.toString(16).padStart(2, '0');
+    return 'bc-' + hex.slice(0, 20);
+  }
+
   function sha256Bytes(bytes) {
     const K = [
       0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -100,12 +107,18 @@
           username: String(legacy.username || key.split('@')[0]).trim(),
           email: key,
           passwordHash: legacy.passwordHash,
-          createdAt: legacy.createdAt || new Date().toISOString()
+          createdAt: legacy.createdAt || new Date().toISOString(),
+          referralCode: referralCodeFor(key)
         };
       }
       if (accounts[key]) writeJson(ACCOUNTS_KEY, accounts);
       writeJson(SESSION_KEY, { username: accounts[key].username, email: key, createdAt: accounts[key].createdAt });
     }
+    let changed = false;
+    Object.keys(accounts).forEach(function (key) {
+      if (accounts[key] && !accounts[key].referralCode) { accounts[key].referralCode = referralCodeFor(accounts[key].email || key); changed = true; }
+    });
+    if (changed) writeJson(ACCOUNTS_KEY, accounts);
     return accounts;
   }
 
@@ -135,8 +148,11 @@
       return String(accounts[key].username || '').trim().toLowerCase() === username.toLowerCase();
     });
     if (taken) return { ok: false, error: 'اسم المستخدم محجوز بالفعل، اختر اسمًا آخر.' };
+    const referralCode = String(input.referralCode || '').trim();
+    const referrer = referralCode ? Object.values(accounts).find(function (item) { return item && item.referralCode === referralCode; }) : null;
+    if (referralCode && !referrer) return { ok: false, error: 'رمز الإحالة غير صالح.' };
     const passwordHash = await hash(password);
-    const account = { username: username, email: email, passwordHash: passwordHash, createdAt: new Date().toISOString() };
+    const account = { username: username, email: email, passwordHash: passwordHash, createdAt: new Date().toISOString(), referralCode: referralCodeFor(email), referredBy: referrer ? referrer.email : '' };
     accounts[email] = account;
     if (!writeJson(ACCOUNTS_KEY, accounts)) return { ok: false, error: 'تعذر حفظ الحساب في هذا المتصفح. تأكد من السماح بالتخزين المحلي ثم حاول مجددًا.' };
     const session = { username: username, email: email, createdAt: account.createdAt };

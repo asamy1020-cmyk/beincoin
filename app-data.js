@@ -1,6 +1,6 @@
 /* Shared demo data for the static GitHub Pages build. Replace these helpers with API calls in production. */
 (function () {
-  const KEY = 'beincoin-demo-state-v1';
+    const KEY = 'beincoin-demo-state-v2';
   const today = new Date().toISOString().slice(0, 10);
   const seed = {
     settings: { minWithdrawal: 5, supportEmail: 'hello@beincoin.example', brand: 'beincoin', withdrawalMethods: [
@@ -9,11 +9,11 @@
       { id: 'wallet', name: 'محفظة رقمية', destinationLabel: 'عنوان المحفظة', active: true }
     ] },
     user: { name: 'مستخدم beincoin', email: 'demo@beincoin.example', memberSince: '2026-12-01', country: 'مصر' },
-    balance: 28.45,
-    pending: 6.25,
-    lifetime: 128.75,
-    referralEarnings: 16.40,
-    streak: 7,
+    balance: 0,
+    pending: 0,
+    lifetime: 0,
+    referralEarnings: 0,
+    streak: 0,
     walls: [
       { id: 'wall-ayet', name: 'Ayet Studios', provider: 'Ayet', icon: '✦', tone: 'lime', active: true, offers: 42, payout: 'حتى $8.50', countries: 'متاح في 90+ دولة', url: '', description: 'استبيانات ومهام سريعة بمكافآت يومية.' },
       { id: 'wall-cpx', name: 'CPX Research', provider: 'CPX', icon: '◎', tone: 'purple', active: true, offers: 28, payout: 'حتى $4.20', countries: 'متاح في 70+ دولة', url: '', description: 'استبيانات رأي من شركاء بحث موثوقين.' },
@@ -28,28 +28,10 @@
       { id: 'offer-5', title: 'استبيان العادات الرقمية', provider: 'Ayet Studios', type: 'استبيان', reward: 1.90, time: '8 دقائق', active: true, featured: false },
       { id: 'offer-6', title: 'سجّل في نشرة Bein Weekly', provider: 'Ayet Studios', type: 'تسجيل', reward: 0.45, time: 'دقيقتان', active: true, featured: false }
     ],
-    activities: [
-      { id: 'act-1', title: 'استبيان تجربة التسوق', provider: 'CPX Research', amount: 0.85, date: today, kind: 'earning' },
-      { id: 'act-2', title: 'جرّب تطبيقًا جديدًا لمدة يوم', provider: 'OfferToro', amount: 3.80, date: today, kind: 'earning' },
-      { id: 'act-3', title: 'مكافأة الإحالة', provider: 'beincoin', amount: 1.50, date: today, kind: 'referral' },
-      { id: 'act-4', title: 'شارك رأيك في استبيان قصير', provider: 'Ayet Studios', amount: 1.25, date: '2026-12-16', kind: 'earning' }
-    ],
-    withdrawals: [
-      { id: 'WD-1048', user: 'مستخدم beincoin', method: 'PayPal', destination: 'demo@beincoin.example', amount: 8.50, status: 'processing', date: today },
-      { id: 'WD-1047', user: 'سارة م.', method: 'بطاقة هدايا', destination: 'sara@example.com', amount: 10.00, status: 'completed', date: '2026-12-16' },
-      { id: 'WD-1046', user: 'عمر ح.', method: 'محفظة رقمية', destination: '0x••••8a21', amount: 5.00, status: 'pending', date: '2026-12-16' },
-      { id: 'WD-1045', user: 'مريم ع.', method: 'PayPal', destination: 'mariam@example.com', amount: 12.75, status: 'completed', date: '2026-12-15' }
-    ],
-    payments: [
-      { id: 'PAY-2028', withdrawalId: 'WD-1047', user: 'سارة م.', method: 'بطاقة هدايا', amount: 10, reference: 'GC-84K2M', date: '2026-12-16', status: 'sent' },
-      { id: 'PAY-2027', withdrawalId: 'WD-1045', user: 'مريم ع.', method: 'PayPal', amount: 12.75, reference: 'PP-79144', date: '2026-12-15', status: 'sent' }
-    ],
-    users: [
-      { name: 'مستخدم beincoin', email: 'demo@beincoin.example', country: 'مصر', balance: 28.45, status: 'نشط' },
-      { name: 'سارة م.', email: 'sara@example.com', country: 'السعودية', balance: 14.20, status: 'نشط' },
-      { name: 'عمر ح.', email: 'omar@example.com', country: 'الأردن', balance: 5.00, status: 'مراجعة' },
-      { name: 'مريم ع.', email: 'mariam@example.com', country: 'مصر', balance: 21.60, status: 'نشط' }
-    ]
+    activities: [],
+    withdrawals: [],
+    payments: [],
+    users: []
   };
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function normalize(state) {
