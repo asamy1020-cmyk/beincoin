@@ -63,7 +63,10 @@
   const account=window.MemberAccount.create({state,render,toast,saveProfile:window.MemberDemo.saveProfile,markRead:window.MemberDemo.markRead});
    document.addEventListener('change',e=>{if(e.target.id==='method'){const s=state(),m=withdrawalMethods(s).find(x=>x.name===e.target.value),label=document.getElementById('destination-label'),amount=document.getElementById('amount'),minimum=withdrawalMinimum(s,m);if(label)label.textContent=m?.destinationLabel||'البريد أو العنوان';if(amount){amount.min=String(minimum);amount.placeholder='الحد الأدنى '+B.money(minimum)}}});
   document.getElementById('logout-link').addEventListener('click',()=>window.BeincoinAuth.logout());
-  document.getElementById('mobile-menu').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+  const sidebar=document.getElementById('sidebar'),mobileMenu=document.getElementById('mobile-menu');
+  mobileMenu.addEventListener('click',()=>sidebar.classList.toggle('open'));
+  document.addEventListener('click',event=>{if(!sidebar.classList.contains('open')||sidebar.contains(event.target)||mobileMenu.contains(event.target))return;sidebar.classList.remove('open')});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')sidebar.classList.remove('open')});
   window.addEventListener('hashchange',render);window.addEventListener('beincoin:updated',render);window.addEventListener('beincoin:languagechange',render);window.addEventListener('storage',render);render();
 </script>
 </body></html>
