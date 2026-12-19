@@ -910,5 +910,17 @@ window.BEINCOIN_I18N_EN = {
   "وصف قصير يظهر للمستخدم": "A short description shown to users",
   "مصر": "Egypt",
   "السعودية": "Saudi Arabia",
-  "الأردن": "Jordan"
+  "الأردن": "Jordan",
+  "روابط التواصل": "Contact links",
+  "روابطنا الرسمية على التطبيقات": "Our official app links",
+  "أضف روابط تليجرام وفيسبوك ويوتيوب وواتساب لتظهر في صفحة الدعم.": "Add Telegram, Facebook, YouTube, and WhatsApp links to show them on the support page.",
+  "تليجرام": "Telegram",
+  "فيسبوك": "Facebook",
+  "يوتيوب": "YouTube",
+  "واتساب": "WhatsApp",
+  "فتح الرابط": "Open link",
+  "لم تتم إضافة الرابط بعد": "Link not added yet",
+  "حفظ روابط التواصل": "Save contact links",
+  "أدخل روابط صحيحة تبدأ بـ https:// أو http://": "Enter valid links starting with https:// or http://",
+  "أدخل روابط تواصل صحيحة تبدأ بـ https:// أو http://": "Enter valid contact links starting with https:// or http://"
 };

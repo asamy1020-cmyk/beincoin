@@ -3,7 +3,7 @@
     const KEY = 'beincoin-demo-state-v2';
   const today = new Date().toISOString().slice(0, 10);
   const seed = {
-    settings: { minWithdrawal: 0.10, minimumMigratedToCents: true, supportEmail: 'hello@beincoin.example', brand: 'beincoin', withdrawalMethods: [
+    settings: { minWithdrawal: 0.10, minimumMigratedToCents: true, supportEmail: 'hello@beincoin.example', brand: 'beincoin', socialLinks: { telegram: '', facebook: '', youtube: '', whatsapp: '' }, withdrawalMethods: [
       { id: 'paypal', name: 'PayPal', destinationLabel: 'البريد الإلكتروني', active: true },
       { id: 'gift-card', name: 'بطاقة هدايا', destinationLabel: 'البريد الإلكتروني', active: true },
       { id: 'wallet', name: 'محفظة رقمية', destinationLabel: 'عنوان المحفظة', active: true }
@@ -40,6 +40,10 @@
     const out = Object.assign(base, saved);
     out.settings = Object.assign(clone(seed.settings), saved.settings && typeof saved.settings === 'object' ? saved.settings : {});
     if (!Array.isArray(out.settings.withdrawalMethods)) out.settings.withdrawalMethods = clone(seed.settings.withdrawalMethods);
+    out.settings.socialLinks = Object.assign(clone(seed.settings.socialLinks), saved.settings?.socialLinks && typeof saved.settings.socialLinks === 'object' ? saved.settings.socialLinks : {});
+    ['telegram', 'facebook', 'youtube', 'whatsapp'].forEach(function (key) {
+      out.settings.socialLinks[key] = String(out.settings.socialLinks[key] || '').trim();
+    });
     if (saved.settings?.minimumMigratedToCents !== true) {
       if (Number(out.settings.minWithdrawal) === 5) out.settings.minWithdrawal = 0.10;
       out.settings.minimumMigratedToCents = true;
